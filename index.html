@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>홍길동의 작품 포트폴리오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 공통 메뉴 -->
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-logo" href="#about">홍길동<span>.</span>works</a>
+      <ul class="site-menu">
+        <li><a href="#about">소개</a></li>
+        <li><a href="#works">작품</a></li>
+        <li><a href="#guestbook">방명록</a></li>
+        <li class="site-sep" aria-hidden="true"></li>
+        <li><a href="my-arcade2/game.html">Stack Drop</a></li>
+        <li><a href="my-arcade/game.html">벽돌깨기</a></li>
+        <li><a href="my-arcade/home-3d.html">3D 집</a></li>
+        <li><a href="3d실습/world.html">워터파크</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- 소개 -->
+    <section id="about">
+      <div class="hero">
+        <div class="avatar" aria-hidden="true">🌱</div>
+        <div>
+          <h1>안녕하세요, <em>홍길동</em>입니다</h1>
+          <p>코드는 몰라도 괜찮아요. AI와 함께 만드는 법을 배우는 직장인입니다.<br>
+             반복 업무를 자동화하다가, 직접 게임과 3D 공간까지 만들어 보게 됐어요.
+             아래는 Claude와 함께 하나씩 완성한 작품들이에요.</p>
+          <ul class="tags">
+            <li>업무 자동화</li>
+            <li>프롬프트 작성</li>
+            <li>브라우저 게임</li>
+            <li>3D 웹</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 작품 카드 -->
+    <section id="works">
+      <h2 class="section-title">작품</h2>
+      <p class="section-sub">카드를 누르면 새 탭에서 바로 실행돼요.</p>
+
+      <div class="cards">
+
+        <!-- 1. Stack Drop -->
+        <a class="card" href="my-arcade2/game.html" target="_blank" rel="noopener">
+          <svg class="thumb" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="160" height="100" fill="#2E2A3F"/>
+            <rect x="50" y="8" width="60" height="88" fill="#3A3550" rx="2"/>
+            <rect x="70" y="14" width="20" height="8" fill="#F2B544"/>
+            <rect x="74" y="24" width="12" height="2" fill="#F2B544" opacity=".4"/>
+            <rect x="54" y="84" width="52" height="8" fill="#E07A5F"/>
+            <rect x="58" y="76" width="44" height="8" fill="#81B29A"/>
+            <rect x="62" y="68" width="38" height="8" fill="#6C9BD2"/>
+            <rect x="64" y="60" width="32" height="8" fill="#E07A5F"/>
+            <rect x="67" y="52" width="26" height="8" fill="#81B29A"/>
+          </svg>
+          <div class="card-body">
+            <span class="kind">2D 퍼즐 게임</span>
+            <h3>Stack Drop</h3>
+            <p>떨어지는 블록을 타이밍 맞춰 쌓아 올리는 낙하 퍼즐. 어긋난 부분은 잘려 나가니 끝까지 정확하게!</p>
+            <div class="keys">조작: ← → 이동</div>
+            <span class="play">플레이하기 →</span>
+          </div>
+        </a>
+
+        <!-- 2. 벽돌깨기 -->
+        <a class="card" href="my-arcade/game.html" target="_blank" rel="noopener">
+          <svg class="thumb" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="160" height="100" fill="#D9EFE9"/>
+            <rect x="10" y="8" width="140" height="84" rx="8" fill="#FFFAF0"/>
+            <g>
+              <rect x="20" y="16" width="22" height="8" rx="3" fill="#F6B38A"/>
+              <rect x="46" y="16" width="22" height="8" rx="3" fill="#F5B85A"/>
+              <rect x="72" y="16" width="22" height="8" rx="3" fill="#6CC9A1"/>
+              <rect x="98" y="16" width="22" height="8" rx="3" fill="#5BB4E6"/>
+              <rect x="124" y="16" width="16" height="8" rx="3" fill="#A98CE0"/>
+              <rect x="20" y="28" width="22" height="8" rx="3" fill="#F27E9B"/>
+              <rect x="46" y="28" width="22" height="8" rx="3" fill="#F6B38A"/>
+              <rect x="98" y="28" width="22" height="8" rx="3" fill="#F5B85A"/>
+              <rect x="124" y="28" width="16" height="8" rx="3" fill="#6CC9A1"/>
+              <rect x="20" y="40" width="22" height="8" rx="3" fill="#5BB4E6"/>
+              <rect x="124" y="40" width="16" height="8" rx="3" fill="#F27E9B"/>
+            </g>
+            <circle cx="84" cy="62" r="4" fill="#6B4F3A"/>
+            <path d="M84 62 L74 48" stroke="#6B4F3A" stroke-width="1" stroke-dasharray="2 2" opacity=".4"/>
+            <rect x="62" y="80" width="40" height="6" rx="3" fill="#C8925A"/>
+          </svg>
+          <div class="card-body">
+            <span class="kind">2D 아케이드 게임</span>
+            <h3>벽돌깨기 · 포근한 섬의 오후</h3>
+            <p>공을 튕겨 벽돌을 모두 깨는 3스테이지 벽돌깨기. 난이도 3단계와 아이템, 최고 점수 저장까지 담았어요.</p>
+            <div class="keys">조작: ← → 또는 마우스 이동 · Space/클릭 발사 · P 일시정지</div>
+            <span class="play">플레이하기 →</span>
+          </div>
+        </a>
+
+        <!-- 3. 우리 집 3D 투어 -->
+        <a class="card" href="my-arcade/home-3d.html" target="_blank" rel="noopener">
+          <svg class="thumb" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="160" height="100" fill="#DCEBF2"/>
+            <polygon points="20,80 80,95 140,80 80,65" fill="#C9A27A"/>
+            <polygon points="20,80 20,38 80,23 80,65" fill="#F3E9DA"/>
+            <polygon points="80,65 80,23 140,38 140,80" fill="#E8D9C2"/>
+            <line x1="20" y1="58" x2="80" y2="43" stroke="#BFA88A" stroke-width="1.2"/>
+            <line x1="80" y1="43" x2="140" y2="58" stroke="#BFA88A" stroke-width="1.2"/>
+            <rect x="96" y="42" width="14" height="10" fill="#A7D3E8" transform="skewY(14)" transform-origin="96 42"/>
+            <rect x="36" y="64" width="26" height="9" rx="2" fill="#7C9A7E"/>
+            <rect x="92" y="70" width="18" height="6" rx="1" fill="#8C6A4C"/>
+          </svg>
+          <div class="card-body">
+            <span class="kind">3D 인테리어 투어</span>
+            <h3>우리 집 3D 투어 (복층)</h3>
+            <p>복층 구조의 집을 3D로 둘러보는 인테리어 투어. 방을 골라 이동하고, 바닥재와 소파 형태도 직접 바꿔 볼 수 있어요.</p>
+            <div class="keys">조작: 드래그로 시점 이동 · 바닥·소파 클릭으로 변경</div>
+            <span class="play">둘러보기 →</span>
+          </div>
+        </a>
+
+        <!-- 4. 해적섬 워터파크 -->
+        <a class="card" href="3d실습/world.html" target="_blank" rel="noopener">
+          <svg class="thumb" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="160" height="100" fill="#8ED1F0"/>
+            <circle cx="132" cy="20" r="10" fill="#FFE08A"/>
+            <rect y="58" width="160" height="42" fill="#3FA7C9"/>
+            <path d="M0 62 Q10 58 20 62 T40 62 T60 62 T80 62 T100 62 T120 62 T140 62 T160 62" stroke="#BFEAF7" stroke-width="2" fill="none"/>
+            <ellipse cx="44" cy="66" rx="34" ry="8" fill="#F0D9A0"/>
+            <rect x="40" y="36" width="3" height="28" fill="#8C6A4C" transform="rotate(8 41 64)"/>
+            <path d="M44 36 q-14 -2 -20 6 M44 36 q14 -4 20 4 M44 36 q-4 -10 -14 -12 M44 36 q6 -10 16 -10" stroke="#4E9A5B" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M96 70 L136 70 L130 80 L102 80 Z" fill="#7A4E2D"/>
+            <line x1="116" y1="70" x2="116" y2="40" stroke="#5B3A22" stroke-width="2"/>
+            <polygon points="117,42 134,52 117,62" fill="#F7F1E3"/>
+            <rect x="110" y="38" width="12" height="6" fill="#2E2A3F"/>
+          </svg>
+          <div class="card-body">
+            <span class="kind">3D 미니 RPG</span>
+            <h3>해적섬 워터파크</h3>
+            <p>캐리비안 분위기의 가상 워터파크를 누비며 NPC의 부탁을 들어주는 미니 RPG. 파도풀, 슬라이드, 해적선까지!</p>
+            <div class="keys">조작: WASD·방향키 이동 · Shift 달리기 · E 대화 · V 시점 전환</div>
+            <span class="play">모험 시작 →</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- 방명록 -->
+    <section id="guestbook">
+      <h2 class="section-title">방명록</h2>
+      <p class="section-sub">작품을 즐기셨다면 닉네임과 소감을 남겨 주세요!</p>
+
+      <div class="guestbook">
+        <form class="gb-form" id="gbForm" novalidate>
+          <label for="gbName">닉네임</label>
+          <input id="gbName" type="text" maxlength="20" placeholder="예: 게임좋아" required>
+
+          <label for="gbMsg">소감</label>
+          <textarea id="gbMsg" maxlength="300" placeholder="어떤 작품이 가장 재미있었나요?" required></textarea>
+          <div class="counter"><span id="gbCount">0</span> / 300</div>
+
+          <button class="btn" type="submit">남기기</button>
+          <p class="gb-note">※ 방명록은 이 브라우저에 저장돼요.</p>
+        </form>
+
+        <div class="gb-list-box">
+          <div class="gb-head">
+            <h3>남겨진 이야기</h3>
+            <span id="gbTotal">0개</span>
+          </div>
+          <ul class="gb-list" id="gbList"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>© 2026 홍길동 · Claude와 함께 만든 작품들</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

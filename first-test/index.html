@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap" rel="stylesheet">
+  <title>안녕하세요, 클로드코드!</title>
+  <style>
+    :root {
+      --sea-top: 72vh;               /* 수면 높이 */
+      --otter-w: clamp(140px, 18vw, 224px);
+    }
+    html, body {
+      margin: 0;
+      height: 100%;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      /* 하늘 */
+      background: linear-gradient(to bottom, #8fd3f4 0%, #c9ecfa 45%, #e6f7fd 72%);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+    main {
+      position: relative;
+      z-index: 3;
+      transform: translateY(-12vh);
+    }
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      font-family: "Black Han Sans", "Malgun Gothic", sans-serif;
+      font-weight: 400;
+      color: #17324d;
+      text-align: center;
+      margin: 0 1rem;
+      letter-spacing: 0.02em;
+      text-shadow: 4px 4px 0 #fff, 7px 7px 0 rgba(23, 50, 77, 0.18);
+    }
+    #clock {
+      font-family: "Do Hyeon", "Malgun Gothic", sans-serif;
+      font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+      letter-spacing: 0.05em;
+      color: #2c5272;
+      text-align: center;
+      margin-top: 1.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 바다 */
+    .sea {
+      position: fixed;
+      left: 0; right: 0;
+      top: var(--sea-top);
+      bottom: 0;
+      z-index: 2;
+      background: linear-gradient(to bottom, #4fb0d6 0%, #2b86b8 40%, #1b5f8c 100%);
+    }
+    /* 도트 물결 (수면 위로 살짝 솟음) */
+    .waves {
+      position: fixed;
+      left: 0; right: 0;
+      top: calc(var(--sea-top) - 18px);
+      height: 24px;
+      z-index: 2;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 4' shape-rendering='crispEdges'%3E%3Crect y='2' width='16' height='2' fill='%234fb0d6'/%3E%3Crect x='3' y='1' width='6' height='1' fill='%234fb0d6'/%3E%3Crect x='5' y='0' width='3' height='1' fill='%23eaf8ff'/%3E%3Crect x='3' y='1' width='2' height='1' fill='%23eaf8ff'/%3E%3Crect x='8' y='1' width='1' height='1' fill='%23eaf8ff'/%3E%3C/svg%3E");
+      background-size: 64px 24px;
+      background-repeat: repeat-x;
+      image-rendering: pixelated;
+      animation: waves 2.4s steps(16) infinite;
+    }
+    @keyframes waves {
+      from { background-position-x: 0; }
+      to   { background-position-x: 64px; }
+    }
+
+    /* 해달: 누워서 왼쪽 → 오른쪽으로 둥둥 */
+    .otter-track {
+      position: fixed;
+      left: 0;
+      /* 몸 아래쪽 3/11 정도가 물에 잠기도록 */
+      bottom: calc(100vh - var(--sea-top) - var(--otter-w) * 3 / 28);
+      width: var(--otter-w);
+      z-index: 1;
+      /* 옛날 컴퓨터처럼 뚝뚝 끊기는 이동 */
+      animation: swim 16s steps(32) infinite;
+      pointer-events: none;
+    }
+    .otter {
+      display: block;
+      width: 100%;
+      height: auto;
+      animation: bob 1s steps(1) infinite;
+    }
+    /* 화면 왼쪽 밖에서 한 칸씩 들어와 오른쪽 밖으로 한 칸씩 나감 */
+    @keyframes swim {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(100vw); }
+    }
+    /* 도트 1칸씩 톡톡 위아래로 */
+    @keyframes bob {
+      0%   { transform: translateY(0); }
+      50%  { transform: translateY(-9.1%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .otter-track, .otter, .waves { animation: none; }
+      .otter-track { left: 50%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>안녕하세요, 클로드코드!</h1>
+    <p id="clock"></p>
+  </main>
+
+  <div class="otter-track" aria-hidden="true">
+    <svg class="otter" viewBox="0 0 28 11" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+  <div class="sea" aria-hidden="true"></div>
+
+  <script>
+    // 시계
+    const clock = document.getElementById('clock');
+    function updateClock() {
+      clock.textContent = new Date().toLocaleString('ko-KR', {
+        year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 도트 해달 (누워서 배 위에 조개) — 한 글자 = 한 픽셀
+    const PALETTE = {
+      o: '#2a1c15', // 외곽선
+      b: '#7b5236', // 털
+      d: '#5b3a26', // 털 그림자
+      h: '#9c6e4c', // 털 하이라이트
+      l: '#a47a58', // 배
+      c: '#ead2ae', // 얼굴
+      k: '#1d1410', // 눈, 코
+      p: '#d98577', // 볼터치
+      q: '#f6e0c4', // 조개 밝은 면
+      r: '#e0a97c', // 조개
+      g: '#b6774d'  // 조개 줄무늬
+    };
+    const SPRITE = [
+      '...........oooo.............',
+      '..........oqqqqo.....ooooo..',
+      '..oo.oo..oqrgrgro...obhhbbo.',
+      '.oddoddo.orgrgrgo..ohbbbbbbo',
+      '.obbbbbbodoooooodoobbkbbkbbo',
+      '.obbbbbbblllllllllbbckcckcbo',
+      'odbbbbbbbllllllllbbbpckkcpbo',
+      'oddbbbbbbllllllbbbbbccccccbo',
+      '.odddbbbbbbbbbbdddbbbccccbbo',
+      '..oddddddddddddddddddddddo..',
+      '...ooooooooooooooooooooooo..'
+    ];
+    const svg = document.querySelector('.otter');
+    const NS = 'http://www.w3.org/2000/svg';
+    SPRITE.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        if (!PALETTE[ch]) return;
+        const px = document.createElementNS(NS, 'rect');
+        px.setAttribute('x', x);
+        px.setAttribute('y', y);
+        px.setAttribute('width', 1);
+        px.setAttribute('height', 1);
+        px.setAttribute('fill', PALETTE[ch]);
+        svg.appendChild(px);
+      });
+    });
+  </script>
+</body>
+</html>

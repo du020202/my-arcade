@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크리스마스 카드 컨셉 미리보기</title>
+<meta name="claude:search" content="크리스마스 웹 카드의 네 가지 컨셉을 나란히 비교하는 미리보기 페이지. 별자리 트리, 스노우글로브, 성에 낀 창문, 소원 등불 장면이 캔버스 애니메이션으로 움직이고 마우스로 만져 볼 수 있다. 깊은 밤하늘 색감의 몽환적인 카드 그리드. Christmas e-card concept previews, interactive holiday greeting card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b22;--card:#16133a;--ink:#f4f0ff;--mute:#bdb6de;--gold:#ffd98a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header{padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(18px,3vw,30px)}
+h1{font:700 clamp(32px,5vw,48px)/1.1 "Gowun Batang",serif;margin:0 0 12px}
+header p{margin:0;color:var(--mute);max-width:62ch}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,2.4vw,28px);padding-bottom:56px}
+article{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -34px #000}
+canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:pan-y;cursor:pointer}
+#c3{touch-action:none;cursor:grab}
+.cap{padding:18px 20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.cap>*{grid-column:2}
+.n{grid-column:1;grid-row:1/4;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1d05;font:700 19px/1 "Gowun Batang",serif}
+h2{margin:0;font:700 22px/1.3 "Gowun Batang",serif}
+.cap p{margin:0}
+.cap small{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>어떤 카드로 만들까요?</h1>
+<p>네 가지 컨셉이 실제로 움직이고 있어요. 마우스를 올리거나 눌러서 만져 보고, 마음에 드는 번호를 알려 주세요. 고른 컨셉으로 메시지 작성 화면과 공유 링크까지 갖춘 카드를 완성할게요.</p>
+</header>
+<main>
+<article>
+<canvas id="c1" role="img" aria-label="별들이 하나씩 이어져 트리 별자리가 되고 오로라가 피어나는 장면"></canvas>
+<div class="cap"><span class="n">1</span><h2>별자리 트리</h2><p>흩어진 별을 하나씩 이으면 트리 별자리가 완성되고, 오로라 아래로 메시지가 떠올라요.</p><small>마우스를 올리면 주변 별이 반짝이고 별가루가 따라와요</small></div>
+</article>
+<article>
+<canvas id="c2" role="img" aria-label="유리 스노우글로브 속 눈보라가 가라앉으며 글자를 이루는 장면"></canvas>
+<div class="cap"><span class="n">2</span><h2>스노우글로브</h2><p>흔들면 유리 구 안에 눈보라가 일고, 눈이 가라앉으면서 눈송이가 글자를 이뤄요.</p><small>마우스를 빠르게 휘젓거나 클릭하면 흔들려요</small></div>
+</article>
+<article>
+<canvas id="c3" role="img" aria-label="성에 낀 창문을 문지르면 눈 내리는 마을이 드러나는 장면"></canvas>
+<div class="cap"><span class="n">3</span><h2>성에 낀 창문</h2><p>뿌연 창문을 문지르면 눈 내리는 마을이 보이고, 시간이 지나면 다시 김이 서려요.</p><small>마우스나 손가락으로 창문을 문질러 보세요</small></div>
+</article>
+<article>
+<canvas id="c4" role="img" aria-label="소원 등불이 하늘로 올라 별이 되고 트리 장식으로 걸리는 장면"></canvas>
+<div class="cap"><span class="n">4</span><h2>소원 등불</h2><p>소원을 담은 등불이 하늘로 올라 별이 되고, 그 별이 트리 장식으로 하나씩 걸려요.</p><small>클릭하면 그 자리에서 등불이 떠올라요</small></div>
+</article>
+</main>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+const R = (a, b) => a + Math.random() * (b - a);
+const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const ease = t => { t = cl(t); return t * t * (3 - 2 * t); };
+const SCRIPT = '"Great Vibes", "Segoe Script", cursive';
+const COL = ['#ffd98a', '#8ef5d2', '#ffb3d1', '#ffffff'];
+
+/* ---------- shared drawing helpers ---------- */
+function glow(g, x, y, r, c, a = 1) {
+  if (r <= 0 || a <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, c);
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalAlpha = a;
+  g.fillStyle = gr;
+  g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.globalAlpha = 1;
+}
+function star4(g, x, y, r, c) {
+  g.fillStyle = c;
+  g.beginPath();
+  g.moveTo(x, y - r);
+  g.quadraticCurveTo(x, y, x + r, y);
+  g.quadraticCurveTo(x, y, x, y + r);
+  g.quadraticCurveTo(x, y, x - r, y);
+  g.quadraticCurveTo(x, y, x, y - r);
+  g.fill();
+}
+function stars(n, w, h) {
+  return Array.from({ length: Math.round(n) }, () => ({ x: R(0, w), y: R(0, h), r: R(.4, 1.4), ph: R(0, TAU), sp: R(.8, 2.6) }));
+}
+function drawStars(g, arr, t, p) {
+  g.fillStyle = '#fff';
+  for (const s of arr) {
+    let a = .3 + .7 * (.5 + .5 * Math.sin(t * s.sp + s.ph)), r = s.r;
+    if (p.in) { const b = cl(1 - Math.hypot(s.x - p.x, s.y - p.y) / 100); r *= 1 + 2 * b; a = Math.min(1, a + b); }
+    g.globalAlpha = a;
+    g.beginPath(); g.arc(s.x, s.y, r, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function hills(g, w, h, base, amp, f, o, c) {
+  g.fillStyle = c;
+  g.beginPath(); g.moveTo(0, h);
+  for (let x = 0; x <= w + 20; x += 20) g.lineTo(x, base + Math.sin(x / w * f + o) * amp + Math.sin(x / w * f * 2.3 + o * 2) * amp * .4);
+  g.lineTo(w, h); g.fill();
+}
+function addSpark(s, x, y, n = 1) {
+  for (let i = 0; i < n; i++) s.fx.push({ x, y, vx: R(-30, 30), vy: R(-40, 5), l: 1, r: R(2, 4.5), c: COL[(i + s.fx.length) % 3] });
+}
+function stepSparks(s, dt) {
+  s.fx = s.fx.filter(q => (q.l -= dt * 1.3) > 0);
+  for (const q of s.fx) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 12 * dt; }
+}
+function drawSparks(g, s) {
+  g.globalCompositeOperation = 'lighter';
+  for (const q of s.fx) { g.globalAlpha = q.l; star4(g, q.x, q.y, q.r * q.l + .5, q.c); }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+function textPts(lines, x, y, w, h, gap) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(w); c.height = Math.ceil(h);
+  const g = c.getContext('2d');
+  let fs = h / lines.length * .95;
+  g.font = fs + 'px ' + SCRIPT;
+  const mw = Math.max(...lines.map(l => g.measureText(l).width));
+  if (mw > w * .96) fs *= w * .96 / mw;
+  g.font = fs + 'px ' + SCRIPT;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  lines.forEach((l, i) => g.fillText(l, w / 2, h * (i + .5) / lines.length));
+  const d = g.getImageData(0, 0, c.width, c.height).data, out = [];
+  for (let j = 0; j < c.height; j += gap)
+    for (let i = 0; i < c.width; i += gap)
+      if (d[(Math.round(j) * c.width + Math.round(i)) * 4 + 3] > 140) out.push([x + i + R(-.6, .6), y + j + R(-.6, .6)]);
+  return out;
+}
+function aurora(g, w, h, t, a) {
+  const bands = [['142,245,210', .2, 0], ['120,170,255', .3, 2], ['255,170,210', .25, 4]];
+  for (const [c, y0, o] of bands) {
+    const yy = x => h * y0 + Math.sin(x * .008 + t * .35 + o) * h * .06 + Math.sin(x * .021 - t * .5 + o) * h * .02;
+    const gr = g.createLinearGradient(0, h * (y0 - .16), 0, h * (y0 + .2));
+    gr.addColorStop(0, `rgba(${c},0)`);
+    gr.addColorStop(.45, `rgba(${c},${a * .5})`);
+    gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr;
+    g.beginPath();
+    for (let x = 0; x <= w + 10; x += 10) x ? g.lineTo(x, yy(x) - h * .1) : g.moveTo(x, yy(x) - h * .1);
+    for (let x = w + 10; x >= 0; x -= 10) g.lineTo(x, yy(x) + h * .12);
+    g.fill();
+  }
+}
+function fern(g, x, y, a, len, d) {
+  if (d < 0 || len < 1.5) return;
+  const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+  g.moveTo(x, y); g.lineTo(x2, y2);
+  fern(g, x2, y2, a + R(-.15, .15), len * .72, d - 1);
+  if (d > 1) {
+    const mx = (x + x2) / 2, my = (y + y2) / 2;
+    fern(g, mx, my, a + R(.6, 1), len * .42, d - 2);
+    fern(g, mx, my, a - R(.6, 1), len * .42, d - 2);
+  }
+}
+
+/* ---------- 1. constellation tree ---------- */
+const S1 = {
+  id: 'c1', trail: true, still: 500,
+  init() {
+    const { w, h } = this, D = .34;
+    this.st = stars(w * h / 2400, w, h);
+    const m = ([x, y]) => ({ x: w / 2 + (x - .5) * h * 1.05, y: y * h });
+    const out = [[.5, .13], [.39, .32], [.455, .32], [.33, .51], [.43, .51], [.26, .72], [.74, .72], [.57, .51], [.67, .51], [.545, .32], [.61, .32], [.5, .13]].map(m);
+    const trunk = [[.47, .72], [.47, .82], [.53, .82], [.53, .72]].map(m);
+    this.segs = [];
+    for (let i = 1; i < out.length; i++) this.segs.push([out[i - 1], out[i]]);
+    for (let i = 1; i < trunk.length; i++) this.segs.push([trunk[i - 1], trunk[i]]);
+    this.lights = [{ ...out[0], at: 0 }, { ...trunk[0], at: (out.length - 1) * D }];
+    this.segs.forEach((s, k) => this.lights.push({ ...s[1], at: (k + 1) * D }));
+    this.orn = [[.5, .25], [.46, .4], [.54, .39], [.5, .5], [.41, .6], [.5, .63], [.6, .6], [.44, .68], [.56, .67]]
+      .map((q, i) => ({ ...m(q), c: COL[i % 3], ph: R(0, TAU) }));
+    this.top = out[0];
+  },
+  update(dt) { stepSparks(this, dt); },
+  draw() {
+    const { g, w, h } = this, t = this.t, T = t % 12, D = .34;
+    const fo = 1 - ease((T - 10.8) / 1.1), done = ease((T - 4.8) / .8);
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#060824'); gr.addColorStop(.6, '#120f3c'); gr.addColorStop(1, '#241552');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    aurora(g, w, h, t, .12 + .6 * done * fo);
+    drawStars(g, this.st, t, this.p);
+    g.lineWidth = 1.3; g.strokeStyle = 'rgba(190,230,255,.75)';
+    g.shadowColor = '#8ef5d2'; g.shadowBlur = 8; g.globalAlpha = fo;
+    g.beginPath();
+    this.segs.forEach(([a, b], k) => {
+      const f = cl((T - k * D) / D);
+      if (f <= 0) return;
+      g.moveTo(a.x, a.y); g.lineTo(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+    });
+    g.stroke();
+    g.shadowBlur = 0; g.globalAlpha = 1;
+    for (const n of this.lights) {
+      const on = ease((T - n.at) / .3) * fo;
+      glow(g, n.x, n.y, 16, '#fff0c8', .1 + on * .5);
+      g.globalAlpha = .35 + .65 * on; star4(g, n.x, n.y, 3 + 3 * on, '#ffffff'); g.globalAlpha = 1;
+    }
+    this.orn.forEach((o, i) => {
+      const a = ease((T - 5.2 - i * .12) / .5) * fo * (.75 + .25 * Math.sin(t * 3 + o.ph));
+      if (a <= 0) return;
+      glow(g, o.x, o.y, 18, o.c, a * .55);
+      g.globalAlpha = a; star4(g, o.x, o.y, 4.5, o.c); g.globalAlpha = 1;
+    });
+    const s = ease((T - 4.8) / .6) * fo;
+    if (s > 0) {
+      const tp = this.top, tw = 1 + .12 * Math.sin(t * 4);
+      glow(g, tp.x, tp.y, h * .16 * s, '#ffd98a', .7);
+      star4(g, tp.x, tp.y, h * .045 * s * tw, '#fff3cf');
+      g.save(); g.translate(tp.x, tp.y); g.rotate(Math.PI / 4);
+      g.globalAlpha = .7; star4(g, 0, 0, h * .025 * s, '#ffd98a'); g.restore();
+      g.globalAlpha = 1;
+    }
+    const ta = ease((T - 6.2) / 1.2) * fo;
+    if (ta > 0) {
+      g.globalAlpha = ta; g.fillStyle = '#ffe7b0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.shadowColor = '#ffb84a'; g.shadowBlur = 14;
+      g.font = (h * .1) + 'px ' + SCRIPT;
+      g.fillText('Merry Christmas', w / 2, h * .92);
+      g.shadowBlur = 0; g.globalAlpha = 1;
+    }
+    g.globalCompositeOperation = 'source-over';
+    drawSparks(g, this);
+  }
+};
+
+/* ---------- 2. snow globe ---------- */
+const S2 = {
+  id: 'c2', trail: true, still: 430,
+  init() {
+    const { w, h } = this;
+    this.cx = w / 2; this.cy = h * .43; this.r = Math.min(w * .42, h * .38); this.c0 = this.t;
+    const { cx, cy, r } = this;
+    this.floor = cy + r * .5;
+    this.bg = stars(w * h / 5000, w, h);
+    const tg = textPts(['Merry', 'Christmas'], cx - r * .8, cy - r * .64, r * 1.6, r * .95, Math.max(2.6, r / 48));
+    this.ps = tg.map(q => ({ x: cx + R(-.6, .6) * r, y: cy + R(-.6, .6) * r, vx: 0, vy: 0, tx: q[0], ty: q[1], s: R(.9, 1.6), f: 0 }));
+    for (let i = 0; i < 150; i++) this.ps.push({ x: cx + R(-.8, .8) * r, y: this.floor, vx: 0, vy: 0, tx: null, s: R(.8, 1.6), f: R(0, 5) });
+  },
+  shake() { if ((this.t - this.c0) % 10 > 2.2) this.c0 = this.t; },
+  move() { if (this.p.v > 18) this.shake(); },
+  tap() { this.shake(); },
+  update(dt) {
+    stepSparks(this, dt);
+    const T = (this.t - this.c0) % 10, { cx, cy, r } = this, sh = T < 2.6, k = ease((T - 2.6) / 3);
+    const dS = Math.pow(.15, dt), dK = Math.pow(.004, dt), m = r * .92;
+    for (const p of this.ps) {
+      if (sh) {
+        const dx = p.x - cx, dy = p.y - cy, f = 1 - T / 3;
+        p.vx = p.vx * dS + (-dy / r * 600 + R(-200, 200)) * dt * f;
+        p.vy = p.vy * dS + (dx / r * 600 + R(-200, 200) - 60) * dt * f;
+      } else if (p.tx != null) {
+        const kk = 1.5 + 9 * k;
+        p.vx = p.vx * dK + (p.tx - p.x) * kk * dt;
+        p.vy = p.vy * dK + ((p.ty - p.y) * kk + 30 * (1 - k)) * dt;
+      } else {
+        p.vx = p.vx * dS + R(-20, 20) * dt;
+        p.vy = p.vy * dS + 60 * dt;
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.tx == null && !sh && p.y > this.floor - p.f) { p.y = this.floor - p.f; p.vx = p.vy = 0; }
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+      if (d > m) { p.x = cx + dx / d * m; p.y = cy + dy / d * m; p.vx *= -.4; p.vy *= -.4; }
+    }
+  },
+  draw() {
+    const { g, w, h, cx, cy, r } = this, t = this.t, T = (t - this.c0) % 10, sh = T < 2.6;
+    const wob = sh && !reduce ? Math.sin(t * 28) * (1 - T / 2.6) * r * .025 : 0;
+    let gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#0b0a26'); gr.addColorStop(1, '#1c1446');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    drawStars(g, this.bg, t, this.p);
+    glow(g, cx, cy, r * 1.6, 'rgba(142,245,210,.14)');
+    glow(g, cx, cy + r, r * 1.2, 'rgba(255,217,138,.14)');
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = 'rgba(0,0,0,.35)';
+    g.beginPath(); g.ellipse(cx, cy + r * 1.22, r * 1.05, r * .12, 0, 0, TAU); g.fill();
+
+    g.save(); g.translate(wob, 0);
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.clip();
+    gr = g.createRadialGradient(cx, cy - r * .4, r * .1, cx, cy, r);
+    gr.addColorStop(0, '#2d3b86'); gr.addColorStop(1, '#0c1033');
+    g.fillStyle = gr; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    const fl = this.floor;
+    g.fillStyle = '#1c2462';
+    g.beginPath(); g.moveTo(cx - r, fl);
+    g.quadraticCurveTo(cx - r * .4, fl - r * .35, cx + r * .1, fl - r * .05);
+    g.quadraticCurveTo(cx + r * .6, fl - r * .3, cx + r, fl);
+    g.lineTo(cx + r, cy + r); g.lineTo(cx - r, cy + r); g.fill();
+    // little house
+    const hx = cx - r * .5, hw = r * .26, hh = r * .17;
+    g.fillStyle = '#3a2d5c'; g.fillRect(hx, fl - hh, hw, hh + 4);
+    g.fillStyle = '#eef3ff';
+    g.beginPath(); g.moveTo(hx - hw * .12, fl - hh); g.lineTo(hx + hw / 2, fl - hh * 1.8); g.lineTo(hx + hw * 1.12, fl - hh); g.fill();
+    g.fillStyle = '#ffcf7a'; g.fillRect(hx + hw * .38, fl - hh * .7, hw * .24, hh * .38);
+    // little tree
+    const tx = cx + r * .45;
+    for (let i = 0; i < 3; i++) {
+      const tw = r * (.16 - i * .035), ty = fl - r * (.06 + i * .12);
+      g.fillStyle = '#134a4e';
+      g.beginPath(); g.moveTo(tx - tw, ty); g.lineTo(tx, ty - r * .2); g.lineTo(tx + tw, ty); g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';
+    glow(g, hx + hw / 2, fl - hh * .5, hw * .9, 'rgba(255,190,100,.35)');
+    glow(g, tx, fl - r * .46, r * .1, '#ffd98a', .6);
+    g.globalCompositeOperation = 'source-over';
+    gr = g.createLinearGradient(0, fl - r * .05, 0, cy + r);
+    gr.addColorStop(0, '#eef3ff'); gr.addColorStop(1, '#9fb0e0');
+    g.fillStyle = gr;
+    g.beginPath(); g.moveTo(cx - r, fl + r * .04); g.quadraticCurveTo(cx, fl - r * .08, cx + r, fl + r * .04);
+    g.lineTo(cx + r, cy + r); g.lineTo(cx - r, cy + r); g.fill();
+    // snow particles
+    const set = sh ? 0 : ease((T - 4) / 2);
+    g.globalCompositeOperation = 'lighter';
+    if (set > 0) glow(g, cx, cy - r * .16, r * .85, 'rgba(255,217,138,.3)', set);
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.beginPath();
+    for (const p of this.ps) {
+      let x = p.x;
+      if (p.tx != null) x += Math.sin(t * 2 + p.ty * .1) * .6 * set;
+      g.moveTo(x + p.s, p.y); g.arc(x, p.y, p.s, 0, TAU);
+    }
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+    gr = g.createRadialGradient(cx, cy, r * .7, cx, cy, r);
+    gr.addColorStop(0, 'rgba(5,5,30,0)'); gr.addColorStop(1, 'rgba(5,5,30,.55)');
+    g.fillStyle = gr; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    g.restore();
+    // glass
+    g.strokeStyle = 'rgba(220,235,255,.35)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = r * .05;
+    g.beginPath(); g.arc(cx, cy, r * .84, Math.PI * 1.08, Math.PI * 1.42); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.5)';
+    g.beginPath(); g.arc(cx + r * .5, cy - r * .55, r * .03, 0, TAU); g.fill();
+    // base
+    const bt = cy + r * .8, bb = cy + r * 1.2;
+    gr = g.createLinearGradient(0, bt, 0, bb);
+    gr.addColorStop(0, '#5a2f55'); gr.addColorStop(1, '#26132f');
+    g.fillStyle = gr;
+    g.beginPath(); g.moveTo(cx - r * .66, bt); g.lineTo(cx + r * .66, bt);
+    g.quadraticCurveTo(cx + r * .8, bb - r * .05, cx + r * .86, bb); g.lineTo(cx - r * .86, bb);
+    g.quadraticCurveTo(cx - r * .8, bb - r * .05, cx - r * .66, bt); g.fill();
+    g.fillStyle = '#e9bf6a'; g.fillRect(cx - r * .67, bt + r * .06, r * 1.34, r * .035);
+    g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(cx - r * .66, bt, r * 1.32, 1.5);
+    g.restore();
+    drawSparks(g, this);
+  }
+};
+
+/* ---------- 3. frosted window ---------- */
+const S3 = {
+  id: 'c3', still: 200,
+  init() {
+    const { w, h, d } = this;
+    const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(w * d); c.height = Math.round(h * d); const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [c, x]; };
+    [this.tc, this.tg] = mk();
+    [this.fc, this.fg] = mk();
+    const t = this.tg;
+    const gr = t.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, '#d7defa'); gr.addColorStop(1, '#b4bce4');
+    t.fillStyle = gr; t.fillRect(0, 0, w, h);
+    for (let i = 0; i < w * h / 30; i++) { t.fillStyle = `rgba(255,255,255,${R(0, .35)})`; const s = R(.5, 2); t.fillRect(R(0, w), R(0, h), s, s); }
+    t.strokeStyle = 'rgba(255,255,255,.6)'; t.lineWidth = .8; t.beginPath();
+    const seeds = [[0, 0, .6], [w, 0, 2.5], [0, h, -.7], [w, h, 3.8], [w / 2, h, -1.57], [w / 2, 0, 1.57], [0, h / 2, 0], [w, h / 2, 3.14]];
+    for (const [x, y, a] of seeds) for (let k = -1; k <= 1; k++) fern(t, x, y, a + k * .35, Math.min(w, h) * .14, 5);
+    t.stroke();
+    this.fg.drawImage(this.tc, 0, 0, w, h);
+    this.gy = h * .8;
+    this.sn = Array.from({ length: Math.round(w * h / 2500) }, () => ({ x: R(0, w), y: R(0, h), r: R(.6, 2), v: R(15, 40), ph: R(0, TAU) }));
+    this.houses = [[.05, .13, .14], [.21, .1, .1], [.66, .12, .12], [.82, .14, .16]].map(([x, ww, hh]) => ({ x: x * w, w: ww * w, h: hh * h, ph: R(0, TAU) }));
+    const th = h * .34, tx = w * .46;
+    this.bulbs = Array.from({ length: 16 }, (_, i) => { const v = R(.15, .95); return { x: tx + R(-1, 1) * v * th * .3, y: this.gy - th + v * th * .95, c: COL[i % 3], ph: R(0, TAU) }; });
+    this.lx = null; this.ax = null; this.idle = 1.5; this.side = false;
+  },
+  wipe(x0, y0, x1, y1) {
+    const g = this.fg, rb = Math.min(this.w, this.h) * .075;
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (rb * .3)));
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 1; i <= n; i++) {
+      const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rb);
+      gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.6, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rb, 0, TAU); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  },
+  move(x, y) {
+    if (this.lx != null) this.wipe(this.lx, this.ly, x, y); else this.wipe(x, y, x, y);
+    this.lx = x; this.ly = y; this.idle = 0;
+  },
+  tap(x, y) { this.lx = null; this.move(x, y); },
+  end() { this.lx = null; },
+  update(dt) {
+    const { w, h } = this;
+    const g = this.fg;
+    g.globalAlpha = Math.min(1, dt * .22); g.drawImage(this.tc, 0, 0, w, h); g.globalAlpha = 1;
+    for (const s of this.sn) { s.y += s.v * dt; s.x += Math.sin(this.t + s.ph) * 10 * dt; if (s.y > h) { s.y = -4; s.x = R(0, w); } }
+    if (this.p.in) { this.ax = null; return; }
+    this.idle += dt;
+    if (this.idle <= 2) return;
+    const u = (this.idle - 2) / 3.2;
+    if (u <= 1) {
+      const cx = this.side ? w * .73 : w * .27, cy = h * .26, sc = Math.min(w, h) * .011, a = u * TAU;
+      const hx = cx + 16 * Math.sin(a) ** 3 * sc;
+      const hy = cy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * sc;
+      if (this.ax != null) this.wipe(this.ax, this.ay, hx, hy);
+      this.ax = hx; this.ay = hy;
+    } else if (u > 2.6) { this.idle = 2; this.side = !this.side; this.ax = null; }
+  },
+  draw() {
+    const { g, w, h, gy } = this, t = this.t;
+    let gr = g.createLinearGradient(0, 0, 0, gy);
+    gr.addColorStop(0, '#08092a'); gr.addColorStop(1, '#2b2368');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    glow(g, w * .76, h * .2, h * .24, 'rgba(255,240,210,.4)');
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#fff6df'; g.beginPath(); g.arc(w * .76, h * .2, h * .055, 0, TAU); g.fill();
+    hills(g, w, h, gy - h * .1, h * .04, 5, 1, '#282768');
+    hills(g, w, h, gy, h * .015, 3, 2, '#c9d2f2');
+    for (const o of this.houses) {
+      const x = o.x, y = gy - o.h, bw = o.w;
+      g.fillStyle = '#2b244f'; g.fillRect(x, y, bw, o.h + 4);
+      g.fillStyle = '#e8eeff';
+      g.beginPath(); g.moveTo(x - bw * .1, y); g.lineTo(x + bw / 2, y - o.h * .55); g.lineTo(x + bw * 1.1, y); g.fill();
+      g.fillStyle = '#b9c3ea';
+      g.beginPath(); g.moveTo(x - bw * .1, y); g.lineTo(x + bw * 1.1, y); g.lineTo(x + bw, y + o.h * .08); g.lineTo(x, y + o.h * .08); g.fill();
+      const f = .85 + .15 * Math.sin(t * 3 + o.ph);
+      g.fillStyle = `rgba(255,207,122,${f})`;
+      g.fillRect(x + bw * .18, y + o.h * .32, bw * .2, o.h * .3);
+      g.fillRect(x + bw * .62, y + o.h * .32, bw * .2, o.h * .3);
+      g.globalCompositeOperation = 'lighter';
+      glow(g, x + bw / 2, y + o.h * .45, bw * .75, 'rgba(255,190,100,.28)');
+      g.globalCompositeOperation = 'source-over';
+    }
+    const th = h * .34, tx = w * .46;
+    for (let i = 0; i < 3; i++) {
+      const tw = th * (.32 - i * .07), ty = gy - th * (.05 + i * .28);
+      g.fillStyle = i % 2 ? '#13434b' : '#103a44';
+      g.beginPath(); g.moveTo(tx - tw, ty); g.quadraticCurveTo(tx, ty + th * .05, tx + tw, ty); g.lineTo(tx, ty - th * .42); g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (const b of this.bulbs) glow(g, b.x, b.y, 7, b.c, .55 + .45 * Math.sin(t * 3 + b.ph));
+    glow(g, tx, gy - th * .97, 22, '#ffd98a', .9);
+    g.globalCompositeOperation = 'source-over';
+    star4(g, tx, gy - th * .97, 7, '#fff3cf');
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.beginPath();
+    for (const s of this.sn) { g.moveTo(s.x + s.r, s.y); g.arc(s.x, s.y, s.r, 0, TAU); }
+    g.fill();
+    // frost layer
+    g.globalAlpha = .86; g.drawImage(this.fc, 0, 0, w, h); g.globalAlpha = 1;
+    // window frame
+    const f = Math.min(w, h) * .045, mx = w / 2, my = h * .5;
+    g.fillStyle = '#3b2440';
+    g.fillRect(0, 0, w, f); g.fillRect(0, h - f * 1.4, w, f * 1.4);
+    g.fillRect(0, 0, f, h); g.fillRect(w - f, 0, f, h);
+    g.fillRect(mx - f * .35, 0, f * .7, h); g.fillRect(0, my - f * .35, w, f * .7);
+    const panes = [[f, f, mx - f * .35, my - f * .35], [mx + f * .35, f, w - f, my - f * .35], [f, my + f * .35, mx - f * .35, h - f * 1.4], [mx + f * .35, my + f * .35, w - f, h - f * 1.4]];
+    for (const [x0, y0, x1, y1] of panes) {
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x0, y0, x1 - x0, 3);
+      g.fillStyle = 'rgba(255,214,170,.22)'; g.fillRect(x0, y1, x1 - x0, 1.5);
+      g.fillStyle = 'rgba(240,245,255,.92)';
+      const dw = (x1 - x0) * .22;
+      g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0, y1 - f * .55); g.quadraticCurveTo(x0 + dw * .3, y1 - f * .2, x0 + dw, y1); g.fill();
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1, y1 - f * .45); g.quadraticCurveTo(x1 - dw * .3, y1 - f * .15, x1 - dw * .8, y1); g.fill();
+    }
+    g.fillStyle = 'rgba(255,214,170,.18)'; g.fillRect(0, h - f * 1.4, w, 2);
+  }
+};
+
+/* ---------- 4. wish lanterns ---------- */
+const S4 = {
+  id: 'c4', trail: true,
+  ready() { return this.doneAt >= 0 && this.t - this.doneAt > 1.2; },
+  init() {
+    const { w, h } = this;
+    this.st = stars(w * h / 3000, w, h * .6);
+    this.gy = h * .86;
+    const tx = w * .5, ty = h * .28, hh = this.gy - ty;
+    this.tree = { x: tx, y: ty, hh };
+    this.slots = [[0, .22], [-.1, .38], [.1, .36], [-.04, .5], [.15, .56], [-.17, .63], [.03, .7], [-.22, .82], [.2, .8], [0, .88]]
+      .map(([u, v], i) => ({ x: tx + u * hh, y: ty + v * hh, on: -1, c: COL[i % 3] }));
+    this.ls = []; this.fl = [];
+    this.reset();
+  },
+  reset() { for (const s of this.slots) s.on = -1; this.next = 0; this.timer = .3; this.doneAt = -1; },
+  spawn(x) {
+    const { h } = this, slot = this.next < this.slots.length ? this.next++ : -1;
+    this.ls.push({ x, y: h + 30, ph: R(0, TAU), s: R(.85, 1.2) * h * .034, v: R(48, 62) * h / 450, top: R(.1, .24) * h, slot });
+  },
+  tap(x) { this.spawn(x); },
+  update(dt) {
+    const { w, h } = this;
+    stepSparks(this, dt);
+    if (this.doneAt < 0) {
+      this.timer -= dt;
+      if (this.timer <= 0 && this.next < this.slots.length) { this.spawn((this.next % 2 ? R(.06, .3) : R(.7, .94)) * w); this.timer = 1.1; }
+    }
+    for (const l of this.ls) {
+      l.y -= l.v * dt; l.x += Math.sin(this.t * 1.1 + l.ph) * 12 * dt;
+      if (l.slot >= 0 && l.y < l.top) { l.dead = 1; this.fl.push({ sx: l.x, sy: l.y, k: 0, slot: l.slot }); addSpark(this, l.x, l.y, 6); }
+      else if (l.y < -60) l.dead = 1;
+    }
+    this.ls = this.ls.filter(l => !l.dead);
+    for (const f of this.fl) {
+      f.k += dt / 1.5;
+      if (f.k >= 1) { const s = this.slots[f.slot]; s.on = this.t; f.dead = 1; addSpark(this, s.x, s.y, 4); }
+    }
+    this.fl = this.fl.filter(f => !f.dead);
+    if (this.doneAt < 0 && this.slots.every(s => s.on >= 0)) this.doneAt = this.t;
+    if (this.doneAt >= 0 && this.t - this.doneAt > 5) this.reset();
+  },
+  draw() {
+    const { g, w, h, gy } = this, t = this.t, { x: tx, y: ty, hh } = this.tree;
+    const done = this.doneAt < 0 ? 0 : ease((t - this.doneAt) / 1) * (1 - ease((t - this.doneAt - 4) / 1));
+    let gr = g.createLinearGradient(0, 0, 0, gy);
+    gr.addColorStop(0, '#070826'); gr.addColorStop(.65, '#231a55'); gr.addColorStop(1, '#5b2e5e');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    drawStars(g, this.st, t, this.p);
+    glow(g, w / 2, gy, w * .6, 'rgba(255,150,170,.2)');
+    g.globalCompositeOperation = 'source-over';
+    hills(g, w, h, gy - h * .09, h * .05, 4, .5, '#2b1f58');
+    hills(g, w, h, gy - h * .03, h * .03, 6, 2, '#1a1440');
+    g.fillStyle = '#120e2c'; g.fillRect(0, gy, w, h - gy);
+    // tree
+    g.fillStyle = '#2a1a22'; g.fillRect(tx - hh * .03, gy - hh * .06, hh * .06, hh * .08);
+    for (const [a, b, hw] of [[.58, .96, .38], [.38, .8, .31], [.18, .58, .24], [0, .36, .16]]) {
+      const y0 = ty + a * hh, y1 = ty + b * hh, x0 = tx - hw * hh, x1 = tx + hw * hh;
+      gr = g.createLinearGradient(x0, 0, x1, 0);
+      gr.addColorStop(0, '#1b4b55'); gr.addColorStop(1, '#0a2130');
+      g.fillStyle = gr;
+      g.beginPath(); g.moveTo(tx, y0); g.lineTo(x1, y1); g.quadraticCurveTo(tx, y1 + hh * .06, x0, y1); g.fill();
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (const s of this.slots) {
+      if (s.on < 0) { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(s.x, s.y, 2, 0, TAU); g.fill(); continue; }
+      const a = ease((t - s.on) / .5) * (.8 + .2 * Math.sin(t * 3 + s.x));
+      glow(g, s.x, s.y, 20, s.c, a * .6);
+      g.globalAlpha = a; star4(g, s.x, s.y, 5, s.c); g.globalAlpha = 1;
+    }
+    if (done > 0) {
+      glow(g, tx, ty, h * .14 * done, '#ffd98a', .8);
+      star4(g, tx, ty, h * .04 * done * (1 + .1 * Math.sin(t * 4)), '#fff3cf');
+    }
+    for (const f of this.fl) {
+      const s = this.slots[f.slot], k = ease(f.k);
+      const cx = f.sx + (s.x - f.sx) * .2, cy = Math.min(f.sy, s.y) - h * .1;
+      const x = (1 - k) ** 2 * f.sx + 2 * (1 - k) * k * cx + k * k * s.x;
+      const y = (1 - k) ** 2 * f.sy + 2 * (1 - k) * k * cy + k * k * s.y;
+      glow(g, x, y, 22, '#fff0c8', .7);
+      star4(g, x, y, 6, '#ffffff');
+    }
+    for (const l of this.ls) glow(g, l.x, l.y, l.s * 3.4, '#ff9d4d', .35 * (.85 + .15 * Math.sin(t * 9 + l.ph)));
+    g.globalCompositeOperation = 'source-over';
+    for (const l of this.ls) {
+      const s = l.s, x = l.x, y = l.y, fl = .85 + .15 * Math.sin(t * 9 + l.ph);
+      gr = g.createLinearGradient(0, y - s, 0, y + s);
+      gr.addColorStop(0, '#ffe9b0'); gr.addColorStop(1, '#ff8a3d');
+      g.fillStyle = gr;
+      g.beginPath(); g.moveTo(x - s * .55, y - s); g.lineTo(x + s * .55, y - s);
+      g.quadraticCurveTo(x + s * .75, y + s * .6, x + s * .45, y + s); g.lineTo(x - s * .45, y + s);
+      g.quadraticCurveTo(x - s * .75, y + s * .6, x - s * .55, y - s); g.fill();
+      g.fillStyle = '#fff7d6';
+      g.beginPath(); g.ellipse(x, y + s * .55, s * .14, s * .22 * fl, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(120,40,20,.35)'; g.fillRect(x - s * .45, y + s * .88, s * .9, s * .12);
+    }
+    drawSparks(g, this);
+  }
+};
+
+/* ---------- mounting & loop ---------- */
+function still(s) {
+  let i = 0;
+  const stop = s.ready ? () => s.ready() : () => i >= (s.still || 0);
+  while (!stop() && i < 4000) { s.t += 1 / 60; s.update(1 / 60); i++; }
+  s.fx = [];
+  s.draw();
+}
+function mount(s) {
+  const c = s.c = document.getElementById(s.id), g = s.g = c.getContext('2d');
+  s.t = 0; s.fx = []; s.p = { x: -999, y: -999, in: false, v: 0 }; s.vis = true;
+  s.fit = () => {
+    const r = c.getBoundingClientRect();
+    if (!r.width) return;
+    const d = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+    g.setTransform(d, 0, 0, d, 0, 0);
+    s.w = r.width; s.h = r.height; s.d = d;
+    s.init();
+    if (reduce) still(s);
+  };
+  const ro = new ResizeObserver(s.fit);
+  ro.observe(c);
+  const io = new IntersectionObserver(es => { s.vis = es[0].isIntersecting; });
+  io.observe(c);
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointermove', e => {
+    if (!s.w) return;
+    const [x, y] = at(e), p = s.p;
+    p.v = p.in ? Math.hypot(x - p.x, y - p.y) : 0;
+    p.x = x; p.y = y; p.in = true;
+    if (s.move) s.move(x, y);
+    if (!reduce && s.trail && p.v > 2 && s.fx.length < 160) addSpark(s, x, y);
+    if (reduce) s.draw();
+  });
+  c.addEventListener('pointerleave', () => { s.p.in = false; if (s.end) s.end(); });
+  c.addEventListener('pointerdown', e => {
+    if (!s.w) return;
+    const [x, y] = at(e);
+    s.p.x = x; s.p.y = y; s.p.in = true; s.p.v = 0;
+    if (s.tap) s.tap(x, y);
+    if (reduce) s.draw();
+  });
+}
+
+const all = [S1, S2, S3, S4];
+all.forEach(mount);
+if (!reduce) {
+  let last = performance.now();
+  const loop = now => {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    for (const s of all) if (s.vis && s.w) { s.t += dt; s.update(dt); s.draw(); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+if (document.fonts) document.fonts.load('48px "Great Vibes"').then(() => { if (reduce) all.forEach(s => s.fit()); else S2.fit(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
