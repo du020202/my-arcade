@@ -27,7 +27,7 @@ function render() {
   if (!entries.length) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.textContent = '아직 방명록이 없어요. 첫 번째 소감을 남겨 주세요!';
+    li.textContent = '아직 남겨진 소감이 없어요. 첫 번째 방명록을 남겨 주세요!';
     listEl.appendChild(li);
     return;
   }
@@ -93,3 +93,25 @@ const observer = new IntersectionObserver(items => {
   });
 }, { rootMargin: '-40% 0px -55% 0px' });
 document.querySelectorAll('main section').forEach(s => observer.observe(s));
+
+// ---------- 메뉴: 작품 바로가기 드롭다운 (키보드·터치 지원) ----------
+const dd = document.querySelector('.dd');
+const ddBtn = dd.querySelector('.dd-btn');
+const ddLinks = [...dd.querySelectorAll('.dd-menu a')];
+function setDd(open, focusFirst) {
+  dd.classList.toggle('open', open);
+  ddBtn.setAttribute('aria-expanded', String(open));
+  if (open && focusFirst) ddLinks[0].focus();
+}
+ddBtn.addEventListener('click', () => setDd(!dd.classList.contains('open')));
+ddBtn.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); setDd(true, true); }
+});
+dd.addEventListener('keydown', e => {
+  const i = ddLinks.indexOf(document.activeElement);
+  if (e.key === 'Escape') { setDd(false); ddBtn.focus(); }
+  else if (i > -1 && e.key === 'ArrowDown') { e.preventDefault(); ddLinks[(i + 1) % ddLinks.length].focus(); }
+  else if (i > -1 && e.key === 'ArrowUp') { e.preventDefault(); ddLinks[(i - 1 + ddLinks.length) % ddLinks.length].focus(); }
+});
+dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) setDd(false); });
+document.addEventListener('click', e => { if (!dd.contains(e.target)) setDd(false); });
